@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pre-Liquidador y Calificador de Casos ART (2025–2027)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #0f3d6e;
+      --primary-hover: #0a2c52;
+      --accent: #16a34a;
+      --accent-hover: #15803d;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #dbe2ea;
+      --warn-bg: #fff7ed;
+      --warn-border: #fdba74;
+      --warn-text: #9a3412;
+      --info-bg: #eff6ff;
+      --info-border: #bfdbfe;
+      --info-text: #1e40af;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 14px 48px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 22px 24px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 780px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 61, 110, 0.12);
+    }
+
+    input:disabled {
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+
+    .hint {
+      font-size: 0.77rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .checklist {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .check-item input {
+      width: auto;
+      margin: 0;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      margin-top: 6px;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-wa {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-wa:hover { background: var(--accent-hover); }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+
+    .btn-outline:hover { background: #f0f6fc; }
+
+    .result-total {
+      background: #f0f7ff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .result-total .label {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .result-total .amount {
+      font-size: 1.95rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 4px 0;
+    }
+
+    .result-total .sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .breakdown {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+    }
+
+    .breakdown td {
+      padding: 8px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .breakdown td:last-child {
+      text-align: right;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .tag-blue { background: var(--info-bg); color: var(--info-text); border: 1px solid var(--info-border); }
+    .tag-orange { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+
+    .alert {
+      font-size: 0.82rem;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .alert-warn {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .alert-info {
+      background: var(--info-bg);
+      border: 1px solid var(--info-border);
+      color: var(--info-text);
+      display: block;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .disclaimer {
+      margin-top: 16px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+
+    .copy-feedback {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin-top: 8px;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1 id="studioNameHeader">Estudio Jurídico Demo · Pre-Liquidador ART</h1>
+        <p>Evaluación rápida de casos laborales (Ley 24.557 y Ley 26.773)</p>
+      </div>
+      <div class="badge">Actualizado Res. SRT 39/2026</div>
+    </header>
+
+    <div class="grid">
+      <!-- PANEL IZQUIERDO: CARGA DE DATOS -->
+      <section class="card">
+        <h2>1. Datos del siniestro y trabajador</h2>
+
+        <div class="field">
+          <label for="nombre">Nombre o referencia del caso (opcional)</label>
+          <input type="text" id="nombre" placeholder="Ej.: Juan Pérez - Fractura muñeca" />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="fecha">Fecha del accidente / 1° manifestación</label>
+            <input type="date" id="fecha" value="2026-10-15" />
+          </div>
+          <div class="field">
+            <label for="edad">Edad al momento del siniestro</label>
+            <input type="number" id="edad" min="16" max="85" value="35" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="tipo">Tipo de siniestro</label>
+          <select id="tipo">
+            <option value="accidente_trabajo">Accidente en el lugar de trabajo (incluye 20% Art. 3°)</option>
+            <option value="enfermedad_profesional">Enfermedad profesional (incluye 20% Art. 3°)</option>
+            <option value="in_itinere">Accidente In Itinere - ida/vuelta (sin 20% Art. 3°)</option>
+            <option value="fallecimiento_trabajo">Fallecimiento en ocasión del trabajo</option>
+            <option value="fallecimiento_itinere">Fallecimiento In Itinere</option>
+          </select>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="ibm">IBM estimado (promedio salarial ARS)</label>
+            <input type="number" id="ibm" min="100000" step="10000" value="1500000" />
+            <div class="hint">Promedio últimos 12 meses actualizados por RIPTE.</div>
+          </div>
+          <div class="field">
+            <label for="incapacidad">Incapacidad estimada (%)</label>
+            <input type="number" id="incapacidad" min="0.5" max="100" step="0.5" value="15" />
+            <div class="hint">Ej.: 10% a 20% lesiones moderadas; ≥66% total.</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="estado">Estado actual del trámite</label>
+          <select id="estado">
+            <option value="Recién accidentado / sin denuncia">Recién accidentado / sin denuncia</option>
+            <option value="En tratamiento médico con la ART">En tratamiento médico con la ART</option>
+            <option value="Con alta médica (sin Junta Médica aún)">Con alta médica (sin Comisión Médica aún)</option>
+            <option value="Con dictamen de Comisión Médica">Con dictamen de Comisión Médica (para apelar/revisar)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Documentación ya disponible (checklist de ingreso)</label>
+          <div class="checklist">
+            <label class="check-item"><input type="checkbox" class="doc-chk" value="DNI" checked /> DNI</label>
+            <label class="check-item"><input type="checkbox" class="doc-chk" value="Recibos de sueldo (12 meses)" /> Recibos de sueldo</label>
+            <label class="check-item"><input type="checkbox" class="doc-chk" value="Denuncia a la ART" /> Denuncia ART</label>
+            <label class="check-item"><input type="checkbox" class="doc-chk" value="Alta médica / Estudios" /> Alta / Estudios</label>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="btnCalcular" type="button">Calcular Pre-Liquidación</button>
+      </section>
+
+      <!-- PANEL DERECHO: RESULTADO Y ACCIONES -->
+      <section class="card">
+        <h2>2. Resultado orientativo y ficha del caso</h2>
+
+        <div id="alertaFecha" class="alert alert-warn"></div>
+        <div id="infoNorma" class="alert alert-info"></div>
+
+        <div class="result-total">
+          <div class="label">Estimación indemnizatoria base (sin intereses)</div>
+          <div class="amount" id="resTotal">$ 0</div>
+          <div class="sub" id="resSubtitulo">Comparación automática entre fórmula LRT y piso mínimo SRT</div>
+        </div>
+
+        <table class="breakdown">
+          <tbody>
+            <tr>
+              <td>Fórmula base LRT (53 × IBM × % × 65/Edad)</td>
+              <td id="resFormula">$ 0</td>
+            </tr>
+            <tr>
+              <td>Piso mínimo SRT proporcional <span id="tagPiso"></span></td>
+              <td id="resPiso">$ 0</td>
+            </tr>
+            <tr>
+              <td>Compensación Adicional Pago Único (Art. 11 ap. 4)</td>
+              <td id="resCapu">$ 0</td>
+            </tr>
+            <tr>
+              <td>Adicional 20% (Art. 3° Ley 26.773) <span id="tagArt3"></span></td>
+              <td id="resArt3">$ 0</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="actions">
+          <button class="btn btn-outline" id="btnCopiar" type="button">Copiar ficha</button>
+          <button class="btn btn-wa" id="btnWhatsapp" type="button">Enviar por WhatsApp</button>
+        </div>
+        <div class="copy-feedback" id="copyFeedback"></div>
+
+        <div class="disclaimer">
+          <strong>Aviso importante:</strong> Cálculo estrictamente orientativo según pisos SRT vigentes para la fecha ingresada. No incluye actualización por intereses RIPTE / tasa judicial desde la fecha del evento hasta el efectivo pago ni diferencias salariales no registradas. Requiere validación técnica por un abogado matriculado.
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================================
+    // CONFIGURACIÓN RÁPIDA PARA PERSONALIZAR A CADA ESTUDIO
+    // ==========================================================
+    const CONFIG_ESTUDIO = {
+      nombre: "Estudio Jurídico Demo · Pre-Liquidador ART",
+      whatsapp: "5491100000000" // Reemplazar por el número real del estudio (sin + ni espacios)
+    };
+
+    // ==========================================================
+    // TABLA OFICIAL RESOLUCIONES SRT (MARZO 2025 - FEBRERO 2027)
+    // ==========================================================
+    const RESOLUCIONES_SRT = [
+      {
+        norma: "Res. SRT 39/2026",
+        desde: "2026-09-01",
+        hasta: "2027-02-28",
+        piso: 114354110,
+        capuA: 50824055,  // ILP >50% y <66%
+        capuB: 63530069,  // ILP >=66% (total)
+        capuC: 76236060,  // Fallecimiento
+        pisoArt3: 21656176
+      },
+      {
+        norma: "Res. SRT 15/2026",
+        desde: "2026-03-01",
+        hasta: "2026-08-31",
+        piso: 97502420,
+        capuA: 43334414,
+        capuB: 54168018,
+        capuC: 65001602,
+        pisoArt3: 18464833
+      },
+      {
+        norma: "Res. SRT 37/2025",
+        desde: "2025-09-01",
+        hasta: "2026-02-28",
+        piso: 87629423,
+        capuA: 38946415,
+        capuB: 48683019,
+        capuC: 58419605,
+        pisoArt3: 16595103
+      },
+      {
+        norma: "Res. SRT 9/2025",
+        desde: "2025-03-01",
+        hasta: "2025-08-31",
+        piso: 71799818,
+        capuA: 31911034,
+        capuB: 39888793,
+        capuC: 47866537,
+        pisoArt3: 13597321
+      }
+    ];
+
+    document.getElementById("studioNameHeader").textContent = CONFIG_ESTUDIO.nombre;
+
+    const $ = (id) => document.getElementById(id);
+    const ars = (n) => "$ " + Math.round(n).toLocaleString("es-AR");
+
+    let ultimoResumenTexto = "";
+
+    function buscarResolucion(fechaStr) {
+      for (const r of RESOLUCIONES_SRT) {
+        if (fechaStr >= r.desde && fechaStr <= r.hasta) {
+          return { res: r, fueraDeRango: false };
+        }
+      }
+      if (fechaStr > "2027-02-28") {
+        return { res: RESOLUCIONES_SRT[0], fueraDeRango: "posterior" };
+      }
+      return { res: RESOLUCIONES_SRT[RESOLUCIONES_SRT.length - 1], fueraDeRango: "anterior" };
+    }
+
+    function actualizarEstadoIncapacidad() {
+      const tipo = $("tipo").value;
+      const esFallecimiento = tipo.startsWith("fallecimiento");
+      const incInput = $("incapacidad");
+      if (esFallecimiento) {
+        incInput.value = 100;
+        incInput.disabled = true;
+      } else {
+        incInput.disabled = false;
+      }
+    }
+
+    function calcular() {
+      actualizarEstadoIncapacidad();
+
+      const nombre = $("nombre").value.trim() || "Sin especificar";
+      const fecha = $("fecha").value || "2026-10-15";
+      const edad = Math.max(16, Number($("edad").value) || 35);
+      const tipo = $("tipo").value;
+      const tipoTexto = $("tipo").options[$("tipo").selectedIndex].text;
+      const ibm = Math.max(0, Number($("ibm").value) || 0);
+      const estado = $("estado").value;
+
+      const esFallecimiento = tipo.startsWith("fallecimiento");
+      const esInItinere = tipo === "in_itinere" || tipo === "fallecimiento_itinere";
+      const pct = esFallecimiento ? 100 : Math.min(100, Math.max(0.1, Number($("incapacidad").value) || 10));
+      const esTotal = esFallecimiento || pct >= 66;
+
+      const { res, fueraDeRango } = buscarResolucion(fecha);
+
+      const alertaEl = $("alertaFecha");
+      if (fueraDeRango === "anterior") {
+        alertaEl.style.display = "block";
+        alertaEl.textContent = "Atención: la fecha es anterior al 01/03/2025. Se toma como referencia la Res. SRT 9/2025; verificar tabla histórica correspondiente.";
+      } else if (fueraDeRango === "posterior") {
+        alertaEl.style.display = "block";
+        alertaEl.textContent = "Atención: fecha posterior al 28/02/2027. Se utiliza la última resolución cargada (Res. SRT 39/2026) hasta nueva actualización semestral.";
+      } else {
+        alertaEl.style.display = "none";
+      }
+
+      $("infoNorma").innerHTML =
+        `<strong>Norma aplicada:</strong> ${res.norma} (vigencia ${res.desde.split("-").reverse().join("/")} al ${res.hasta.split("-").reverse().join("/")}) · Piso 100%: <strong>${ars(res.piso)}</strong>.`;
+
+      const coefEdad = 65 / edad;
+      const formulaBase = esTotal
+        ? 53 * ibm * coefEdad
+        : 53 * ibm * (pct / 100) * coefEdad;
+
+      const pisoAplicable = esTotal ? res.piso : res.piso * (pct / 100);
+      const aplicoPiso = pisoAplicable > formulaBase;
+      const baseDefinitiva = Math.max(formulaBase, pisoAplicable);
+
+      let capu = 0;
+      if (esFallecimiento) capu = res.capuC;
+      else if (pct >= 66) capu = res.capuB;
+      else if (pct > 50) capu = res.capuA;
+
+      let art3 = 0;
+      let notaArt3 = "";
+      if (esInItinere) {
+        art3 = 0;
+        notaArt3 = '<span class="tag tag-orange">No aplica in itinere</span>';
+      } else {
+        const calc20 = (baseDefinitiva + capu) * 0.20;
+        if (esTotal && calc20 < res.pisoArt3) {
+          art3 = res.pisoArt3;
+          notaArt3 = '<span class="tag tag-blue">Piso Art. 3°</span>';
+        } else {
+          art3 = calc20;
+          notaArt3 = '<span class="tag tag-blue">20% aplicado</span>';
+        }
+      }
+
+      const total = baseDefinitiva + capu + art3;
+
+      $("resTotal").textContent = ars(total);
+      $("resFormula").textContent = ars(formulaBase);
+      $("resPiso").textContent = ars(pisoAplicable);
+      $("resCapu").textContent = ars(capu);
+      $("resArt3").textContent = ars(art3);
+
+      $("tagPiso").innerHTML = aplicoPiso
+        ? '<span class="tag tag-blue">Aplica Piso Mínimo</span>'
+        : '<span class="tag tag-orange">Superado por Fórmula</span>';
+      $("tagArt3").innerHTML = notaArt3;
+
+      $("resSubtitulo").textContent = aplicoPiso
+        ? `Predomina el piso mínimo (${res.norma}) sobre la fórmula salarial.`
+        : `Predomina la fórmula salarial LRT sobre el piso mínimo (${res.norma}).`;
+
+      const docsDisponibles = Array.from(document.querySelectorAll(".doc-chk:checked")).map(c => c.value);
+      const docsFaltantes = Array.from(document.querySelectorAll(".doc-chk:not(:checked)")).map(c => c.value);
+
+      ultimoResumenTexto = [
+        `*FICHA DE PRE-LIQUIDACIÓN ART*`,
+        `• Caso: ${nombre}`,
+        `• Fecha siniestro: ${fecha.split("-").reverse().join("/")} (${res.norma})`,
+        `• Tipo: ${tipoTexto}`,
+        `• Edad: ${edad} años | IBM est.: ${ars(ibm)} | Incapacidad: ${pct}%`,
+        `• Estado trámite: ${estado}`,
+        `---`,
+        `• Fórmula LRT: ${ars(formulaBase)}`,
+        `• Piso mínimo SRT: ${ars(pisoAplicable)} ${aplicoPiso ? "(APLICADO)" : ""}`,
+        capu > 0 ? `• Adicional Pago Único (Art. 11 ap. 4): ${ars(capu)}` : null,
+        `• Adicional Art. 3° Ley 26.773: ${esInItinere ? "No aplica (in itinere)" : ars(art3)}`,
+        `*ESTIMACIÓN BASE ORIENTATIVA (sin intereses): ${ars(total)}*`,
+        `---`,
+        `• Documentación lista: ${docsDisponibles.length ? docsDisponibles.join(", ") : "Ninguna aún"}`,
+        `• Pendiente de pedir: ${docsFaltantes.length ? docsFaltantes.join(", ") : "Carpeta completa"}`
+      ].filter(Boolean).join("\n");
+    }
+
+    $("btnCalcular").addEventListener("click", calcular);
+    ["nombre", "fecha", "edad", "tipo", "ibm", "incapacidad", "estado"].forEach(id => {
+      $(id).addEventListener("change", calcular);
+      $(id).addEventListener("input", calcular);
+    });
+    document.querySelectorAll(".doc-chk").forEach(chk => chk.addEventListener("change", calcular));
+
+    $("btnCopiar").addEventListener("click", async () => {
+      calcular();
+      try {
+        await navigator.clipboard.writeText(ultimoResumenTexto);
+        $("copyFeedback").textContent = "Ficha copiada. Lista para pegar en WhatsApp o CRM.";
+        setTimeout(() => $("copyFeedback").textContent = "", 3000);
+      } catch {
+        $("copyFeedback").textContent = "No se pudo copiar automáticamente; abrí con servidor local o HTTPS.";
+      }
+    });
+
+    $("btnWhatsapp").addEventListener("click", () => {
+      calcular();
+      const url = `https://wa.me/${CONFIG_ESTUDIO.whatsapp}?text=${encodeURIComponent(ultimoResumenTexto)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
+
+    // Cálculo inicial al abrir
+    calcular();
+  </script>
+</body>
+</html>
