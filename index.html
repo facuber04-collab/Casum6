@@ -12,6 +12,8 @@
       --primary-hover: #0a2c52;
       --accent: #16a34a;
       --accent-hover: #15803d;
+      --sheets: #0f9d58;
+      --sheets-hover: #0b8043;
       --text: #1e293b;
       --muted: #64748b;
       --border: #dbe2ea;
@@ -171,13 +173,18 @@
 
     .btn {
       width: 100%;
-      padding: 12px 16px;
+      padding: 11px 14px;
       border: none;
       border-radius: 10px;
-      font-size: 0.96rem;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
-      transition: background 0.15s ease;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
 
     .btn-primary {
@@ -194,6 +201,13 @@
     }
 
     .btn-wa:hover { background: var(--accent-hover); }
+
+    .btn-sheets {
+      background: var(--sheets);
+      color: #fff;
+    }
+
+    .btn-sheets:hover { background: var(--sheets-hover); }
 
     .btn-outline {
       background: #fff;
@@ -303,11 +317,65 @@
 
     .copy-feedback {
       text-align: center;
-      font-size: 0.82rem;
+      font-size: 0.83rem;
       color: var(--accent);
       font-weight: 600;
       margin-top: 8px;
       min-height: 20px;
+    }
+
+    .print-only {
+      display: none;
+    }
+
+    /* ESTILOS LIMPIOS PARA EXPORTAR A PDF / IMPRIMIR */
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .grid {
+        display: block;
+      }
+      .card {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+      }
+      header {
+        background: #fff !important;
+        color: #0f3d6e !important;
+        border: 2px solid #0f3d6e;
+        border-radius: 8px;
+        margin-bottom: 16px;
+        padding: 14px 18px;
+      }
+      .badge {
+        color: #0f3d6e !important;
+        border: 1px solid #0f3d6e;
+        background: #f0f7ff !important;
+      }
+      .print-meta {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 16px;
+        font-size: 0.88rem;
+      }
+      .print-meta td {
+        padding: 6px 8px;
+        border: 1px solid #cbd5e1;
+      }
+      .print-meta td:first-child {
+        font-weight: 700;
+        width: 34%;
+        background: #f8fafc;
+      }
     }
   </style>
 </head>
@@ -323,7 +391,7 @@
 
     <div class="grid">
       <!-- PANEL IZQUIERDO: CARGA DE DATOS -->
-      <section class="card">
+      <section class="card no-print">
         <h2>1. Datos del siniestro y trabajador</h2>
 
         <div class="field">
@@ -391,7 +459,10 @@
 
       <!-- PANEL DERECHO: RESULTADO Y ACCIONES -->
       <section class="card">
-        <h2>2. Resultado orientativo y ficha del caso</h2>
+        <h2>Ficha de Pre-Liquidación Orientativa</h2>
+
+        <!-- RESUMEN VISIBLE SOLO AL EXPORTAR A PDF -->
+        <div id="printSummary" class="print-only"></div>
 
         <div id="alertaFecha" class="alert alert-warn"></div>
         <div id="infoNorma" class="alert alert-info"></div>
@@ -423,11 +494,17 @@
           </tbody>
         </table>
 
-        <div class="actions">
-          <button class="btn btn-outline" id="btnCopiar" type="button">Copiar ficha</button>
-          <button class="btn btn-wa" id="btnWhatsapp" type="button">Enviar por WhatsApp</button>
+        <div class="no-print">
+          <div class="actions">
+            <button class="btn btn-outline" id="btnCopiar" type="button">Copiar ficha</button>
+            <button class="btn btn-wa" id="btnWhatsapp" type="button">Enviar por WhatsApp</button>
+          </div>
+          <div class="actions">
+            <button class="btn btn-sheets" id="btnGuardarSheets" type="button">Guardar en Sheets</button>
+            <button class="btn btn-outline" id="btnPdf" type="button">Exportar a PDF</button>
+          </div>
+          <div class="copy-feedback" id="copyFeedback"></div>
         </div>
-        <div class="copy-feedback" id="copyFeedback"></div>
 
         <div class="disclaimer">
           <strong>Aviso importante:</strong> Cálculo estrictamente orientativo según pisos SRT vigentes para la fecha ingresada. No incluye actualización por intereses RIPTE / tasa judicial desde la fecha del evento hasta el efectivo pago ni diferencias salariales no registradas. Requiere validación técnica por un abogado matriculado.
@@ -442,7 +519,8 @@
     // ==========================================================
     const CONFIG_ESTUDIO = {
       nombre: "Estudio Jurídico Demo · Pre-Liquidador ART",
-      whatsapp: "5491100000000" // Reemplazar por el número real del estudio (sin + ni espacios)
+      whatsapp: "5491100000000", // Reemplazar por el número real del estudio (sin + ni espacios)
+      sheetsUrl: "https://script.google.com/macros/s/AKfycbw96r8BXsm0VB3E0u4v7dzsXIaMTbix9EC-abR7AkV-MdyOxSXb0jRsdUuYsF_OCLbx/exec"
     };
 
     // ==========================================================
@@ -454,9 +532,9 @@
         desde: "2026-09-01",
         hasta: "2027-02-28",
         piso: 114354110,
-        capuA: 50824055,  // ILP >50% y <66%
-        capuB: 63530069,  // ILP >=66% (total)
-        capuC: 76236060,  // Fallecimiento
+        capuA: 50824055,
+        capuB: 63530069,
+        capuC: 76236060,
         pisoArt3: 21656176
       },
       {
@@ -527,6 +605,7 @@
 
       const nombre = $("nombre").value.trim() || "Sin especificar";
       const fecha = $("fecha").value || "2026-10-15";
+      const fechaAr = fecha.split("-").reverse().join("/");
       const edad = Math.max(16, Number($("edad").value) || 35);
       const tipo = $("tipo").value;
       const tipoTexto = $("tipo").options[$("tipo").selectedIndex].text;
@@ -604,10 +683,24 @@
       const docsDisponibles = Array.from(document.querySelectorAll(".doc-chk:checked")).map(c => c.value);
       const docsFaltantes = Array.from(document.querySelectorAll(".doc-chk:not(:checked)")).map(c => c.value);
 
+      // Actualiza tabla exclusiva para impresión / PDF
+      $("printSummary").innerHTML = `
+        <table class="print-meta">
+          <tr><td>Fecha de emisión</td><td>${new Date().toLocaleDateString("es-AR")}</td></tr>
+          <tr><td>Caso / Trabajador</td><td>${nombre}</td></tr>
+          <tr><td>Fecha del siniestro</td><td>${fechaAr}</td></tr>
+          <tr><td>Tipo de siniestro</td><td>${tipoTexto}</td></tr>
+          <tr><td>Edad / IBM / Incapacidad</td><td>${edad} años · ${ars(ibm)} · ${pct}%</td></tr>
+          <tr><td>Estado del trámite</td><td>${estado}</td></tr>
+          <tr><td>Documentación disponible</td><td>${docsDisponibles.length ? docsDisponibles.join(", ") : "Ninguna aún"}</td></tr>
+          <tr><td>Documentación pendiente</td><td>${docsFaltantes.length ? docsFaltantes.join(", ") : "Carpeta completa"}</td></tr>
+        </table>
+      `;
+
       ultimoResumenTexto = [
         `*FICHA DE PRE-LIQUIDACIÓN ART*`,
         `• Caso: ${nombre}`,
-        `• Fecha siniestro: ${fecha.split("-").reverse().join("/")} (${res.norma})`,
+        `• Fecha siniestro: ${fechaAr} (${res.norma})`,
         `• Tipo: ${tipoTexto}`,
         `• Edad: ${edad} años | IBM est.: ${ars(ibm)} | Incapacidad: ${pct}%`,
         `• Estado trámite: ${estado}`,
@@ -645,6 +738,44 @@
       calcular();
       const url = `https://wa.me/${CONFIG_ESTUDIO.whatsapp}?text=${encodeURIComponent(ultimoResumenTexto)}`;
       window.open(url, "_blank", "noopener,noreferrer");
+    });
+
+    $("btnPdf").addEventListener("click", () => {
+      calcular();
+      window.print();
+    });
+
+    $("btnGuardarSheets").addEventListener("click", async () => {
+      calcular();
+      const btn = $("btnGuardarSheets");
+      btn.disabled = true;
+      $("copyFeedback").textContent = "Guardando caso en Google Sheets...";
+
+      const docsFaltantes = Array.from(document.querySelectorAll(".doc-chk:not(:checked)")).map(c => c.value);
+
+      const payload = {
+        nombre: $("nombre").value.trim() || "Sin especificar",
+        fechaSiniestro: $("fecha").value.split("-").reverse().join("/"),
+        tipo: $("tipo").options[$("tipo").selectedIndex].text,
+        total: $("resTotal").textContent,
+        estado: $("estado").value,
+        faltantes: docsFaltantes.length ? docsFaltantes.join(", ") : "Carpeta completa"
+      };
+
+      try {
+        await fetch(CONFIG_ESTUDIO.sheetsUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        $("copyFeedback").textContent = "¡Caso guardado en Google Sheets!";
+        setTimeout(() => $("copyFeedback").textContent = "", 4000);
+      } catch {
+        $("copyFeedback").textContent = "Error al conectar con Google Sheets.";
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     // Cálculo inicial al abrir
